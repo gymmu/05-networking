@@ -10,12 +10,19 @@ zum Thema **Computernetzwerke und Kryptographie** (Gymnasiale Oberstufe).
 ```
 05-networking/
 ├── .devcontainer/
-│   ├── devcontainer.json    # DevContainer-Konfiguration
-│   └── Dockerfile           # Ubuntu 22.04 + Netzwerk-Tools + Node.js
+│   ├── devcontainer.json             # DevContainer-Konfiguration
+│   └── Dockerfile                    # Ubuntu 22.04 + Netzwerk-Tools + Node.js
 ├── worksheets/
-│   └── 01-netzwerk-inspektion.md   # Arbeitsblatt 1
-├── solutions/               # Musterlösungen (nur für Lehrkraft)
-│   └── 01-loesungen.md
+│   ├── 01-netzwerk-inspektion.md    # Arbeitsblatt 1
+│   ├── 02-http-und-apis.md          # Arbeitsblatt 2
+│   └── 03-verschluesselung.md       # Arbeitsblatt 3
+├── crypto/
+│   └── caesar.js                     # Node.js-Skript (mit Lücken für SuS)
+├── solutions/                        # Musterlösungen (nur für Lehrkraft)
+│   ├── 01-loesungen.md
+│   ├── 02-loesungen.md
+│   ├── 03-loesungen.md
+│   └── caesar-loesung.js            # Vollständiges Skript
 └── README.md
 ```
 
@@ -65,7 +72,7 @@ Voraussetzungen: [VS Code](https://code.visualstudio.com/) und
 |-------|-------|------|--------|
 | `worksheets/01-netzwerk-inspektion.md` | IP, Ping, DNS, Ports, Routing | 45 min | fertig |
 | `worksheets/02-http-und-apis.md` | HTTP, curl, GET/POST/PUT/DELETE | 45 min | fertig |
-| `worksheets/03-verschluesselung.md` | Caesar, ROT13 in Node.js | 45 min | geplant |
+| `worksheets/03-verschluesselung.md` | Caesar, ROT13 in Node.js | 45 min | fertig |
 
 ---
 
