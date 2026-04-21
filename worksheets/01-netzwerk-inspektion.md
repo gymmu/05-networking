@@ -2,6 +2,8 @@
 
 > **Lernziele:** Du lernst, wie du mit der Kommandozeile dein Netzwerk analysieren,
 > Verbindungen prüfen und Dienste untersuchen kannst.
+>
+> **Zeit:** ca. 45 Minuten
 
 ---
 
@@ -33,13 +35,13 @@ Eine besondere Adresse ist die **Loopback-Adresse** `127.0.0.1` (auch `localhost
 Sie zeigt immer auf das eigene Gerät — hilfreich zum Testen.
 
 Ein Gerät kann mehrere **Netzwerkschnittstellen** (Interfaces) haben:
-- `lo` — Loopback (nur intern)
+- `lo` — Loopback (nur intern, verlässt das Gerät nie)
 - `eth0` / `ens...` — Kabelverbindung
 - `wlan0` / `wlp...` — WLAN
 
-### Aufgaben
+---
 
-**Aufgabe 1.1** — Zeige alle Netzwerkschnittstellen und ihre IP-Adressen an:
+### Aufgabe 1.1 — Interfaces und IP-Adressen anzeigen
 
 ```bash
 ip addr
@@ -47,32 +49,69 @@ ip addr
 
 > Kurzform: `ip a`
 
-**Beobachte:**
+Du wirst eine Ausgabe sehen, die ungefähr so aussieht:
+
+```
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536
+    link/loopback 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+    inet6 ::1/128 scope host
+
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500
+    link/ether aa:bb:cc:dd:ee:ff
+    inet 172.17.0.2/16 brd 172.17.255.255 scope global eth0
+    inet6 fe80::1/64 scope link
+```
+
+- Jede nummerierte Zeile ist ein Interface (`1: lo`, `2: eth0`, ...).
+- `inet` zeigt die IPv4-Adresse an, `inet6` die IPv6-Adresse.
+- Das `/8` bzw. `/16` hinter der IP nennt sich **Subnetzmaske** und legt fest,
+  welche Adressen zum gleichen Netz gehören.
+
+**Fragen:**
 - Wie viele Interfaces siehst du?
-- Welche IP-Adresse hat dein Gerät?
-- Findest du die Loopback-Adresse `127.0.0.1`?
+- Unter welchem Interface findest du `127.0.0.1`?
+- Mit welchen Zahlen beginnt deine eigene IP-Adresse?
 
 ---
 
-**Aufgabe 1.2** — Zeige nur eine kompakte Übersicht:
+### Aufgabe 1.2 — Kompakte Übersicht
 
 ```bash
 ip -brief addr
 ```
 
-> Welcher Unterschied fällt dir zur vorherigen Ausgabe auf?
+Die Ausgabe sieht so aus:
+
+```
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+eth0             UP             172.17.0.2/16 fe80::1/64
+```
+
+Eine Zeile pro Interface: Name, Status (`UP`/`DOWN`/`UNKNOWN`) und IP-Adressen.
+
+**Frage:** Was bedeutet der Status `UP` bei `eth0`?
 
 ---
 
-**Aufgabe 1.3** — Zeige die MAC-Adresse deines Netzwerkinterfaces:
+### Aufgabe 1.3 — MAC-Adresse anzeigen
 
 ```bash
 ip link
 ```
 
-> Die MAC-Adresse ist die **Hardware-Adresse** deiner Netzwerkkarte.
-> Sie sieht so aus: `aa:bb:cc:dd:ee:ff`
-> Im Gegensatz zur IP-Adresse kann sie nicht einfach geändert werden.
+Die Ausgabe enthält für jedes Interface eine Zeile wie:
+
+```
+link/ether aa:bb:cc:dd:ee:ff brd ff:ff:ff:ff:ff:ff
+```
+
+- Die **MAC-Adresse** (`aa:bb:cc:dd:ee:ff`) ist die fest eingebaute Hardware-Adresse
+  deiner Netzwerkkarte — sie ist weltweit eindeutig.
+- Sie besteht aus 6 Paaren Hexadezimalzahlen, getrennt durch Doppelpunkte.
+- Im Gegensatz zur IP-Adresse wird sie nicht vergeben, sondern ist in der Hardware eingebaut.
+
+**Frage:** Welche MAC-Adresse hat das Loopback-Interface `lo`? Was fällt dir daran auf?
 
 ---
 
@@ -81,48 +120,94 @@ ip link
 ### Hintergrund
 
 Mit **Ping** kannst du prüfen, ob ein anderes Gerät oder ein Server erreichbar ist.
-Dein Rechner schickt kleine Pakete (ICMP Echo Request) und wartet auf Antwort.
-Die Zeit, die das dauert, heißt **Latenz** (in Millisekunden, ms).
+Dein Rechner schickt kleine Pakete (sogenannte ICMP Echo Requests) und wartet
+auf eine Antwort. Die Zeit dazwischen heißt **Latenz** (gemessen in Millisekunden, ms).
 
-### Aufgaben
+---
 
-**Aufgabe 2.1** — Pinge einen bekannten Server an:
+### Aufgabe 2.1 — Einen Server anpingen
 
 ```bash
 ping -c 4 google.com
 ```
 
 > `-c 4` bedeutet: sende genau 4 Pakete, dann stopp.
-> Ohne `-c` läuft ping endlos (stoppen mit `Strg + C`).
+> Ohne `-c` läuft `ping` endlos — stoppen mit `Strg + C`.
 
-**Beobachte:**
-- Wie hoch ist die Latenz (time=...)?
-- Gehen alle 4 Pakete durch (0% packet loss)?
+Die Ausgabe sieht ungefähr so aus:
+
+```
+PING google.com (142.250.74.46) 56(84) bytes of data.
+64 bytes from fra16s55-in-f14.1e100.net (142.250.74.46): icmp_seq=1 ttl=116 time=14.3 ms
+64 bytes from fra16s55-in-f14.1e100.net (142.250.74.46): icmp_seq=2 ttl=116 time=13.8 ms
+64 bytes from fra16s55-in-f14.1e100.net (142.250.74.46): icmp_seq=3 ttl=116 time=14.1 ms
+64 bytes from fra16s55-in-f14.1e100.net (142.250.74.46): icmp_seq=4 ttl=116 time=14.9 ms
+
+--- google.com ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss
+rtt min/avg/max/mdev = 13.8/14.3/14.9/0.4 ms
+```
+
+- `time=14.3 ms` — das ist die Latenz für dieses Paket.
+- `0% packet loss` — alle Pakete sind angekommen.
+- `ttl=116` — Time To Live: jeder Router auf dem Weg zählt diesen Wert um 1 herunter.
+  Erreicht er 0, wird das Paket verworfen (verhindert endlose Weiterleitung).
+
+**Fragen:**
+- Wie hoch ist die Latenz bei dir (Wert hinter `time=`)?
+- Sind alle 4 Pakete angekommen (`0% packet loss`)?
 
 ---
 
-**Aufgabe 2.2** — Pinge die Loopback-Adresse an:
+### Aufgabe 2.2 — Loopback anpingen
 
 ```bash
 ping -c 4 127.0.0.1
 ```
 
-> Was fällt dir bei der Latenz im Vergleich zu Aufgabe 2.1 auf? Warum?
+Die Latenz wird diesmal sehr viel kleiner sein — weit unter 1 ms:
+
+```
+64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.045 ms
+```
+
+Das liegt daran, dass das Paket das Gerät nie verlässt. Es wird vom Betriebssystem
+sofort beantwortet, ohne durch Kabel, Router oder das Internet zu reisen.
+
+**Frage:** Vergleiche die Latenz mit Aufgabe 2.1. Was sagt dir der Unterschied
+darüber, wie lange Netzwerkkommunikation dauert?
 
 ---
 
-**Aufgabe 2.3** — Verfolge den Weg eines Pakets durch das Internet:
+### Aufgabe 2.3 — Den Weg eines Pakets verfolgen
 
 ```bash
 traceroute google.com
 ```
 
-> Jede Zeile ist ein **Router** (sogenannter "Hop"), über den das Paket reist.
-> Die Zahlen sind die Latenzzeiten zu diesem Router.
+Die Ausgabe zeigt jeden Router (sogenannter **Hop**), über den das Paket reist:
 
-**Beobachte:**
+```
+traceroute to google.com (142.250.74.46), 30 hops max
+ 1  172.17.0.1       0.4 ms   0.3 ms   0.4 ms   ← Docker-Gateway
+ 2  192.168.1.1      2.1 ms   1.9 ms   2.0 ms   ← lokaler Router
+ 3  10.x.x.x         8.3 ms   8.1 ms   8.4 ms   ← ISP
+ 4  * * *                                        ← keine Antwort
+ 5  209.85.x.x      12.1 ms  11.9 ms  12.2 ms   ← Google-Netz
+...
+12  142.250.74.46   14.5 ms  14.3 ms  14.6 ms   ← Ziel erreicht
+```
+
+- Jede Zeile ist ein Router auf dem Weg.
+- Die drei Zeitwerte sind drei Messdurchläufe für den gleichen Hop.
+- `* * *` bedeutet: dieser Router antwortet nicht auf Traceroute-Anfragen
+  (aus Sicherheitsgründen). Das Paket kommt trotzdem durch — es wird nur
+  nicht bestätigt.
+
+**Fragen:**
 - Wie viele Hops braucht das Paket bis zu Google?
-- Was bedeuten `* * *` in manchen Zeilen?
+- Steigt die Latenz mit jedem Hop an? Warum macht das Sinn?
+- Was ist die IP-Adresse des ersten Hops?
 
 ---
 
@@ -130,56 +215,112 @@ traceroute google.com
 
 ### Hintergrund
 
-Menschen merken sich Namen wie `google.com` besser als IP-Adressen wie `142.250.185.46`.
+Menschen merken sich Namen wie `google.com` besser als IP-Adressen wie `142.250.74.46`.
 Das **Domain Name System (DNS)** ist das "Telefonbuch des Internets":
 Es übersetzt Domainnamen in IP-Adressen — und umgekehrt.
 
-Ohne DNS müsste man jede Webseite mit ihrer IP-Adresse aufrufen.
+Bevor dein Browser eine Webseite lädt, fragt er immer zuerst einen **DNS-Server**
+nach der zugehörigen IP-Adresse. Erst dann baut er die eigentliche Verbindung auf.
 
-### Aufgaben
+---
 
-**Aufgabe 3.1** — Löse einen Domainnamen in eine IP-Adresse auf:
+### Aufgabe 3.1 — Domain in IP-Adresse auflösen
 
 ```bash
 nslookup google.com
 ```
 
-**Beobachte:**
-- Welche IP-Adresse hat `google.com`?
-- Was ist der "Server" ganz oben in der Ausgabe? Das ist dein DNS-Server.
+Die Ausgabe sieht so aus:
+
+```
+Server:         127.0.0.11
+Address:        127.0.0.11#53
+
+Non-authoritative answer:
+Name:    google.com
+Address: 142.250.74.46
+```
+
+- `Server: 127.0.0.11` — das ist dein **DNS-Server** (im DevContainer ein
+  Docker-interner DNS-Resolver). Er nimmt deine Anfrage entgegen und beantwortet sie.
+- `#53` — DNS läuft standardmäßig auf Port 53.
+- `Non-authoritative answer` — die Antwort kommt aus dem Cache, nicht direkt
+  vom zuständigen DNS-Server von Google.
+- Die IP-Adresse von Google kann sich bei jeder Abfrage leicht unterscheiden,
+  weil Google viele Server weltweit betreibt (**Load Balancing**).
+
+**Fragen:**
+- Welche IP-Adresse bekommst du für `google.com`?
+- Stimmt sie mit der IP überein, die `ping` in Aufgabe 2.1 angezeigt hat?
 
 ---
 
-**Aufgabe 3.2** — Detailliertere DNS-Abfrage mit `dig`:
+### Aufgabe 3.2 — Detaillierte DNS-Abfrage
 
 ```bash
 dig google.com
 ```
 
-**Beobachte:**
-- Findest du den Abschnitt `ANSWER SECTION`?
-- Was bedeutet der Wert `TTL` (Time To Live)?
+`dig` liefert viel mehr Details als `nslookup`. Die wichtigste Sektion ist `ANSWER SECTION`:
+
+```
+;; ANSWER SECTION:
+google.com.     300    IN    A    142.250.74.46
+```
+
+- `google.com.` — die abgefragte Domain (der Punkt am Ende ist Teil der offiziellen Schreibweise)
+- `300` — **TTL (Time To Live)** in Sekunden: Wie lange darf diese Antwort
+  zwischengespeichert (gecacht) werden? Hier 300 Sekunden = 5 Minuten.
+  Danach muss der DNS-Server neu gefragt werden.
+- `IN` — Internet (Klasse des Eintrags, fast immer `IN`)
+- `A` — Typ des Eintrags: `A` steht für eine IPv4-Adresse
+- `142.250.74.46` — die aufgelöste IP-Adresse
+
+**Frage:** Was passiert wohl, wenn du denselben Befehl zweimal innerhalb von 5 Minuten
+ausführst — bekommst du immer die gleiche IP?
 
 ---
 
-**Aufgabe 3.3** — Reverse-Lookup: IP → Name
+### Aufgabe 3.3 — Reverse-Lookup: IP → Name
 
 ```bash
 host 8.8.8.8
 ```
 
-> `8.8.8.8` ist der öffentliche DNS-Server von Google.
-> Wem gehört diese IP-Adresse laut Reverse-Lookup?
+Die Ausgabe:
+
+```
+8.8.8.8.in-addr.arpa domain name pointer dns.google.
+```
+
+Das Gegenteil der normalen DNS-Abfrage: aus einer IP-Adresse wird ein Name.
+`8.8.8.8` ist der berühmte öffentliche DNS-Server von Google — er heißt `dns.google`.
+
+**Frage:** Führe auch `host 1.1.1.1` aus. Wem gehört diese Adresse?
 
 ---
 
-**Aufgabe 3.4** — Was passiert, wenn DNS nicht funktioniert?
+### Aufgabe 3.4 — Was passiert ohne DNS?
 
 ```bash
 nslookup diese-domain-existiert-nicht-xyz123.com
 ```
 
-> Welche Fehlermeldung erscheint? Was bedeutet das für die Erreichbarkeit einer Webseite?
+Die Fehlermeldung:
+
+```
+** server can't find diese-domain-existiert-nicht-xyz123.com: NXDOMAIN
+```
+
+`NXDOMAIN` steht für "Non-Existent Domain". Der DNS-Server konnte keinen
+Eintrag für diese Domain finden.
+
+Ohne eine gültige DNS-Antwort hat dein Computer keine IP-Adresse — und ohne IP
+kann keine Verbindung aufgebaut werden. DNS-Ausfälle können daher dazu führen,
+dass Webseiten nicht erreichbar sind, obwohl das Internet selbst funktioniert.
+
+**Frage:** Was würde passieren, wenn du versuchst, `https://diese-domain-existiert-nicht-xyz123.com`
+im Browser zu öffnen?
 
 ---
 
@@ -187,217 +328,193 @@ nslookup diese-domain-existiert-nicht-xyz123.com
 
 ### Hintergrund
 
-Ein Server kann viele verschiedene Dienste gleichzeitig anbieten.
-**Ports** sind wie Türnummern eines Gebäudes — jeder Dienst hat seine eigene.
+Ein Server kann viele verschiedene Dienste gleichzeitig anbieten — z.B. eine Webseite
+und einen Dateiserver. **Ports** sind wie Türnummern eines Gebäudes: Jeder Dienst
+hat seine eigene. Ein Client muss wissen, an welche Tür er klopfen soll.
 
 Bekannte Standard-Ports:
-| Port | Dienst |
-|------|--------|
-| 80   | HTTP (unverschlüsselt) |
-| 443  | HTTPS (verschlüsselt) |
-| 22   | SSH (Fernzugriff) |
-| 53   | DNS |
-| 25   | E-Mail (SMTP) |
+| Port | Dienst | Protokoll |
+|------|--------|-----------|
+| 80   | HTTP — unverschlüsselte Webseiten | TCP |
+| 443  | HTTPS — verschlüsselte Webseiten | TCP |
+| 22   | SSH — verschlüsselter Fernzugriff | TCP |
+| 53   | DNS — Namensauflösung | UDP/TCP |
+| 25   | SMTP — E-Mail-Versand | TCP |
 
-### Aufgaben
+---
 
-**Aufgabe 4.1** — Zeige alle offenen Ports auf deinem System:
+### Aufgabe 4.1 — Offene Ports anzeigen
 
 ```bash
 ss -tulnp
 ```
 
-> Bedeutung der Optionen:
-> - `-t` TCP-Verbindungen
-> - `-u` UDP-Verbindungen
-> - `-l` nur lauschende (listening) Ports
-> - `-n` Portnummern statt Namen anzeigen
-> - `-p` zugehörige Programme anzeigen
+Bedeutung der Optionen:
+- `-t` — TCP-Verbindungen
+- `-u` — UDP-Verbindungen
+- `-l` — nur lauschende (listening) Ports, also Dienste die auf Verbindungen warten
+- `-n` — Portnummern statt Namen anzeigen
+- `-p` — zugehörige Programme anzeigen
 
-**Beobachte:**
-- Welche Ports sind offen?
-- Welche Programme lauschen auf diesen Ports?
+Die Ausgabe könnte so aussehen:
+
+```
+Netid  State    Local Address:Port   Peer Address:Port  Process
+udp    UNCONN   0.0.0.0:68           0.0.0.0:*          dhclient
+tcp    LISTEN   0.0.0.0:22           0.0.0.0:*          sshd
+```
+
+- `LISTEN` — der Dienst wartet auf eingehende Verbindungen.
+- `0.0.0.0:22` — lauscht auf Port 22, auf allen Netzwerkinterfaces.
+- `UNCONN` (UDP) — UDP hat keine Verbindungen, der Dienst wartet trotzdem auf Pakete.
+
+**Fragen:**
+- Welche Ports sind auf deinem System offen?
+- Welche Programme lauschen dahinter?
 
 ---
 
-**Aufgabe 4.2** — Scanne die offenen Ports auf deinem eigenen Gerät:
+### Aufgabe 4.2 — Ports scannen mit nmap
 
 ```bash
 nmap localhost
 ```
 
-> `nmap` ist ein professionelles Werkzeug zur Netzwerkanalyse.
-> **Wichtig:** Scanne niemals Systeme ohne ausdrückliche Erlaubnis!
+`nmap` scannt alle Standard-Ports und listet auf, welche offen sind:
+
+```
+Starting Nmap ...
+Nmap scan report for localhost (127.0.0.1)
+PORT   STATE  SERVICE
+22/tcp open   ssh
+
+Nmap done: 1 IP address (1 host up) scanned
+```
+
+> **Wichtig:** `nmap` auf fremde Systeme ohne ausdrückliche Erlaubnis einzusetzen
+> ist in Deutschland nach § 202c StGB strafbar. Hier scannst du ausschließlich
+> dein eigenes System (`localhost`).
+
+**Frage:** Stimmen die offenen Ports mit der Ausgabe von `ss` aus Aufgabe 4.1 überein?
 
 ---
 
-**Aufgabe 4.3** — Scanne mit mehr Details:
+### Aufgabe 4.3 — Dienste und ihre Versionen erkennen
 
 ```bash
 nmap -sV localhost
 ```
 
-> `-sV` versucht, die Version der laufenden Dienste zu erkennen.
+Mit `-sV` versucht `nmap` zusätzlich, die Versionen der laufenden Dienste zu erkennen:
+
+```
+PORT   STATE  SERVICE  VERSION
+22/tcp open   ssh      OpenSSH 8.9 (protocol 2.0)
+```
+
+Diese Information ist für Administratoren wichtig: Veraltete Software-Versionen
+können bekannte Sicherheitslücken enthalten.
+
+**Frage:** Welche Version des SSH-Dienstes läuft auf deinem System?
 
 ---
 
-## Block 5: HTTP — Kommunikation mit Webservern
+## Block 5: Routing — Wie Pakete ihren Weg finden
 
 ### Hintergrund
 
-Wenn du eine Webseite öffnest, schickt dein Browser eine **HTTP-Anfrage** an den Server.
-Der Server antwortet mit einem **Statuscode** und den Inhalten.
+Wenn dein Computer ein Datenpaket verschickt, muss er entscheiden, wohin es soll.
+Die **Routing-Tabelle** enthält Regeln dafür.
 
-Wichtige Statuscodes:
-| Code | Bedeutung |
-|------|-----------|
-| 200  | OK — Anfrage erfolgreich |
-| 301/302 | Weiterleitung |
-| 404  | Not Found — Seite nicht gefunden |
-| 500  | Internal Server Error — Serverfehler |
-
-`curl` ist ein Kommandozeilentool, das HTTP-Anfragen sendet — wie ein Browser, aber im Terminal.
-
-### Aufgaben
-
-**Aufgabe 5.1** — Hole nur die HTTP-Header (ohne Inhalt):
-
-```bash
-curl -I https://example.com
-```
-
-**Beobachte:**
-- Welcher Statuscode wird zurückgegeben?
-- Welchen `Content-Type` hat die Seite?
-- Siehst du einen `Server`-Header? Was sagt er dir?
+Das wichtigste Konzept ist das **Default Gateway** — der Router, an den alle Pakete
+geschickt werden, die nicht im gleichen lokalen Netz sind. In einem Heimnetz ist das
+meist dein WLAN-Router.
 
 ---
 
-**Aufgabe 5.2** — Hole den vollständigen HTML-Inhalt der Seite:
-
-```bash
-curl https://example.com
-```
-
-> Das ist der HTML-Quellcode — genau das, was dein Browser normalerweise
-> unsichtbar verarbeitet und dann als formatierte Seite anzeigt.
-
----
-
-**Aufgabe 5.3** — Beobachte eine Weiterleitung:
-
-```bash
-curl -I http://google.com
-```
-
-> Achte auf den Statuscode und den `Location`-Header.
-> Was passiert, wenn du `http://` statt `https://` verwendest?
-
----
-
-**Aufgabe 5.4** — Folge Weiterleitungen automatisch:
-
-```bash
-curl -L -I http://google.com
-```
-
-> `-L` bedeutet: folge Weiterleitungen automatisch.
-> Wie viele Weiterleitungen finden statt, bis du die finale Seite erreichst?
-
----
-
-**Aufgabe 5.5** — Rufe eine nicht existierende Seite ab:
-
-```bash
-curl -I https://example.com/diese-seite-gibt-es-nicht
-```
-
-> Welchen Statuscode bekommst du?
-
----
-
-## Block 6: Routing — Wie Pakete ihren Weg finden
-
-### Hintergrund
-
-Wenn dein Computer ein Datenpaket verschickt, muss er wissen, wohin es soll.
-Die **Routing-Tabelle** enthält Regeln, welche Pakete wohin weitergeleitet werden.
-
-Das wichtigste Konzept: das **Default Gateway** — der Router, an den alle Pakete
-gehen, die nicht im lokalen Netz sind. Meist die Adresse deines Heimrouters.
-
-### Aufgaben
-
-**Aufgabe 6.1** — Zeige die Routing-Tabelle an:
+### Aufgabe 5.1 — Routing-Tabelle anzeigen
 
 ```bash
 ip route
 ```
 
-**Beobachte:**
-- Findest du die Zeile mit `default via ...`? Das ist dein Default Gateway.
-- Welche IP-Adresse hat dein Gateway?
+Die Ausgabe sieht so aus:
+
+```
+default via 172.17.0.1 dev eth0
+172.17.0.0/16 dev eth0 proto kernel scope link src 172.17.0.2
+```
+
+- `default via 172.17.0.1` — das **Default Gateway**: alle Pakete ohne spezifischere
+  Regel gehen an diese Adresse (den Router).
+- `172.17.0.0/16 dev eth0` — Pakete in diesem Adressbereich (`172.17.x.x`) werden
+  direkt über `eth0` verschickt, ohne Umweg über den Router.
+- `src 172.17.0.2` — das ist die eigene IP-Adresse dieses Interfaces.
+
+**Fragen:**
+- Welche IP-Adresse hat dein Default Gateway?
+- Welche Pakete werden direkt verschickt, ohne den Router?
 
 ---
 
-**Aufgabe 6.2** — Zeige die Route zu einem bestimmten Ziel:
+### Aufgabe 5.2 — Route zu einem Ziel abfragen
 
 ```bash
 ip route get 8.8.8.8
 ```
 
-> Über welchen Weg (Interface, Gateway) würde ein Paket zu `8.8.8.8` geschickt?
+Die Ausgabe zeigt den konkreten Weg, den ein Paket zu `8.8.8.8` nehmen würde:
+
+```
+8.8.8.8 via 172.17.0.1 dev eth0 src 172.17.0.2 uid 1000
+```
+
+- `via 172.17.0.1` — das Paket wird über das Gateway geschickt.
+- `dev eth0` — über dieses Interface.
+- `src 172.17.0.2` — als Absenderadresse wird diese IP verwendet.
+
+**Frage:** Vergleiche die Gateway-Adresse mit dem ersten Hop aus `traceroute` in
+Aufgabe 2.3. Was stellst du fest?
 
 ---
 
-**Aufgabe 6.3** — Kombiniere Wissen aus Block 2 und 6:
+### Aufgabe 5.3 — Wer ist eine IP-Adresse?
 
-Führe erneut `traceroute google.com` aus und vergleiche den ersten Hop mit
-der Gateway-Adresse aus Aufgabe 6.1.
+```bash
+whois 93.184.216.34
+```
 
-> Was stellst du fest?
+`whois` fragt eine Datenbank ab und zeigt Informationen über den Besitzer einer
+IP-Adresse oder Domain an. Du siehst unter anderem:
+
+- **OrgName / org** — Name der Organisation, der die IP gehört
+- **Country** — das Land, in dem die IP registriert ist
+- **NetRange** — der gesamte IP-Adressbereich dieser Organisation
+
+`93.184.216.34` ist die IP-Adresse von `example.com`.
+
+**Fragen:**
+- Welcher Organisation gehört diese IP-Adresse?
+- In welchem Land ist sie registriert?
+- Führe auch `whois 8.8.8.8` aus — wem gehört Googles DNS-Server?
 
 ---
 
 ## Zusammenfassung
 
-Du hast folgende Werkzeuge kennengelernt:
+Du hast heute folgende Werkzeuge kennengelernt:
 
 | Befehl | Was er macht |
 |--------|-------------|
 | `ip addr` | Eigene IP-Adressen und Interfaces anzeigen |
 | `ip link` | MAC-Adressen anzeigen |
 | `ip route` | Routing-Tabelle anzeigen |
+| `ip route get <IP>` | Konkreten Weg zu einer Ziel-IP anzeigen |
 | `ping` | Erreichbarkeit und Latenz prüfen |
-| `traceroute` | Weg eines Pakets durch das Netz verfolgen |
+| `traceroute` | Jeden Hop auf dem Weg zum Ziel sehen |
 | `nslookup` | Domain in IP-Adresse auflösen |
-| `dig` | Detaillierte DNS-Abfragen |
-| `host` | IP-Adresse in Domain auflösen |
-| `ss` | Offene Ports und aktive Verbindungen anzeigen |
+| `dig` | Detaillierte DNS-Abfragen mit TTL und Eintragstyp |
+| `host` | IP-Adresse in Domain auflösen (Reverse-Lookup) |
+| `ss -tulnp` | Offene Ports und lauschende Dienste anzeigen |
 | `nmap` | Ports eines Systems scannen |
-| `curl` | HTTP-Anfragen senden und Antworten analysieren |
-
----
-
-## Bonusaufgaben
-
-**Bonus 1** — Finde heraus, welche IP-Adresse die Webseite deiner Schule hat:
-
-```bash
-nslookup <domain-deiner-schule>
-```
-
-**Bonus 2** — Wie viele Hops braucht ein Paket von hier bis nach Japan?
-
-```bash
-traceroute -m 30 yahoo.co.jp
-```
-
-**Bonus 3** — Finde heraus, wem eine IP-Adresse gehört:
-
-```bash
-whois 93.184.216.34
-```
-
-> `93.184.216.34` ist die IP-Adresse von `example.com`.
-> In welchem Land steht dieser Server?
+| `whois` | Besitzer einer IP-Adresse oder Domain abfragen |

@@ -61,10 +61,11 @@ Voraussetzungen: [VS Code](https://code.visualstudio.com/) und
 
 ## Arbeitsmaterialien
 
-| Datei | Thema | Status |
-|-------|-------|--------|
-| `worksheets/01-netzwerk-inspektion.md` | Netzwerk-Tools (6 Blöcke) | fertig |
-| `worksheets/02-verschluesselung.md` | Caesar, ROT13 in Node.js | geplant |
+| Datei | Thema | Zeit | Status |
+|-------|-------|------|--------|
+| `worksheets/01-netzwerk-inspektion.md` | IP, Ping, DNS, Ports, Routing | 45 min | fertig |
+| `worksheets/02-http-und-apis.md` | HTTP, curl, GET/POST/PUT/DELETE | 45 min | fertig |
+| `worksheets/03-verschluesselung.md` | Caesar, ROT13 in Node.js | 45 min | geplant |
 
 ---
 

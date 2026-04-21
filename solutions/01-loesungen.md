@@ -13,33 +13,38 @@
 Typische Ausgabe im DevContainer:
 
 ```
-1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 ...
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536
+    link/loopback 00:00:00:00:00:00
     inet 127.0.0.1/8 scope host lo
     inet6 ::1/128 scope host
-2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 ...
+
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500
+    link/ether aa:bb:cc:dd:ee:ff
     inet 172.17.0.2/16 brd 172.17.255.255 scope global eth0
-    inet6 fe80::...
+    inet6 fe80::1/64 scope link
 ```
 
-**Erwartete Beobachtungen:**
+**Erwartete Antworten:**
 - 2 Interfaces: `lo` (Loopback) und `eth0` (Docker-Netzwerk)
-- Eigene IP: beginnt mit `172.17.x.x` (Docker-Standard) oder `172.x.x.x`
-- Loopback: `127.0.0.1` unter `lo` sichtbar
+- `127.0.0.1` steht unter dem Interface `lo`
+- Die eigene IP beginnt mit `172.17.` (Docker-Standard-Netzwerk)
 
 ### Aufgabe 1.2 — `ip -brief addr`
 
-Kompaktere Darstellung, eine Zeile pro Interface:
 ```
 lo               UNKNOWN        127.0.0.1/8 ::1/128
-eth0             UP             172.17.0.2/16 fe80::...
+eth0             UP             172.17.0.2/16 fe80::1/64
 ```
 
-**Unterschied:** Viel weniger Details, nur Status + IP auf einen Blick.
+**`UP` bei `eth0`** bedeutet: das Interface ist aktiv und verbunden.
+`UNKNOWN` bei `lo` ist normal — der Loopback hat technisch keinen echten "Link".
 
 ### Aufgabe 1.3 — `ip link`
 
-Die MAC-Adresse ist die Zeile mit `link/ether aa:bb:cc:dd:ee:ff`.
-Beim Loopback steht `link/loopback 00:00:00:00:00:00`.
+Die MAC-Adresse des Loopback-Interfaces ist `00:00:00:00:00:00`.
+
+**Was fällt auf:** Alle Nullen — der Loopback ist kein echtes Hardware-Interface,
+daher hat er keine echte MAC-Adresse. Das ist ein Sonderfall.
 
 ---
 
@@ -49,38 +54,42 @@ Beim Loopback steht `link/loopback 00:00:00:00:00:00`.
 
 Typische Ausgabe:
 ```
-PING google.com (142.250.x.x): 56 data bytes
-64 bytes from ...: icmp_seq=0 ttl=... time=15.3 ms
+PING google.com (142.250.74.46) 56(84) bytes of data.
+64 bytes from fra16s55-in-f14.1e100.net: icmp_seq=1 ttl=116 time=14.3 ms
 ...
---- google.com ping statistics ---
 4 packets transmitted, 4 received, 0% packet loss
-rtt min/avg/max/mdev = 13.1/15.3/18.2/1.8 ms
+rtt min/avg/max/mdev = 13.8/14.3/14.9/0.4 ms
 ```
 
-**Erwartete Beobachtungen:**
-- Latenz: typisch 10–50 ms (je nach Standort)
+**Erwartete Werte:**
+- Latenz: 10–50 ms je nach Standort und Tageszeit
 - Packet loss: 0% bei funktionierender Verbindung
 
 ### Aufgabe 2.2 — `ping -c 4 127.0.0.1`
 
-Latenz ist extrem niedrig: < 0.1 ms, da kein echtes Netzwerk durchlaufen wird.
-Das Paket geht nirgendwo hin — es bleibt im Betriebssystem.
+Latenz unter 0.1 ms. Das Paket verlässt das Betriebssystem nie —
+kein Kabel, kein Router, kein Internet wird beansprucht.
 
-**Lernpunkt:** Der Vergleich zeigt, dass echte Netzwerkkommunikation Zeit kostet.
+**Was der Vergleich zeigt:** Jedes Stück echtes Netzwerk kostet Zeit.
+Die Reise zu Google (10–50 ms) setzt sich zusammen aus Signallaufzeit,
+Router-Verarbeitungszeit und physischen Kabellängen.
 
 ### Aufgabe 2.3 — `traceroute google.com`
 
 Typische Ausgabe:
 ```
- 1  172.17.0.1   0.5 ms   (Docker-Gateway)
- 2  192.168.x.1  2.1 ms   (lokaler Router)
- 3  ...          8.3 ms   (ISP-Netz)
-...
-12  142.250.x.x  15.2 ms  (Google)
+ 1  172.17.0.1       0.4 ms  ← Docker-Gateway
+ 2  192.168.1.1      2.1 ms  ← lokaler Router
+ 3  10.x.x.x         8.3 ms  ← ISP-Netz
+ 4  * * *                    ← keine Antwort
+ 5  209.85.x.x      12.1 ms  ← Google-Backbone
+12  142.250.74.46   14.5 ms  ← Ziel
 ```
 
-**`* * *` bedeutet:** Der Router antwortet nicht auf Traceroute-Anfragen
-(aus Sicherheitsgründen blockiert). Das Paket kommt trotzdem durch.
+**Erwartete Antworten:**
+- Anzahl Hops: typisch 10–15
+- Latenz steigt mit jedem Hop an — weil das Signal mehr Strecke zurücklegt
+- Der erste Hop ist identisch mit dem Default Gateway aus `ip route`
 
 ---
 
@@ -89,34 +98,35 @@ Typische Ausgabe:
 ### Aufgabe 3.1 — `nslookup google.com`
 
 ```
-Server:    127.0.0.11     <- DNS-Server (Docker-intern)
-Address:   127.0.0.11#53
+Server:         127.0.0.11
+Address:        127.0.0.11#53
 
 Non-authoritative answer:
 Name:    google.com
-Address: 142.250.x.x     <- kann sich ändern (Load Balancing)
+Address: 142.250.74.46
 ```
 
-**DNS-Server:** Im DevContainer ist es `127.0.0.11` (Docker-intern-DNS).
-Bei echter Maschine oft `192.168.x.1` (Router) oder `8.8.8.8`.
+**Zum Vergleich mit Aufgabe 2.1:** Die IP sollte gleich oder sehr ähnlich sein —
+gelegentlich weicht sie ab (verschiedene Google-Server für Load Balancing).
 
 ### Aufgabe 3.2 — `dig google.com`
 
-Im `ANSWER SECTION`:
 ```
-google.com.    300    IN    A    142.250.x.x
+;; ANSWER SECTION:
+google.com.     300    IN    A    142.250.74.46
 ```
 
-**TTL (Time To Live):** Wie lange (in Sekunden) der DNS-Eintrag gecacht werden darf.
-Hier 300 Sekunden = 5 Minuten. Danach muss neu abgefragt werden.
+**Zweimalige Ausführung:** Die IP kann sich ändern, da Google viele Server weltweit
+betreibt. Innerhalb der TTL-Zeit (300 Sek.) bleibt die gecachte Antwort gleich.
 
-### Aufgabe 3.3 — `host 8.8.8.8`
+### Aufgabe 3.3 — `host 8.8.8.8` und `host 1.1.1.1`
 
 ```
 8.8.8.8.in-addr.arpa domain name pointer dns.google.
+1.1.1.1.in-addr.arpa domain name pointer one.one.one.one.
 ```
 
-`8.8.8.8` gehört zu Google und wird als `dns.google` zurückgegeben.
+`1.1.1.1` gehört zu **Cloudflare** — einem großen CDN- und DNS-Anbieter.
 
 ### Aufgabe 3.4 — Nicht existierende Domain
 
@@ -124,8 +134,9 @@ Hier 300 Sekunden = 5 Minuten. Danach muss neu abgefragt werden.
 ** server can't find diese-domain-existiert-nicht-xyz123.com: NXDOMAIN
 ```
 
-**NXDOMAIN** = "Non-Existent Domain". Webseiten sind ohne DNS nicht erreichbar —
-der Browser wüsste nicht, welche IP er ansteuern soll.
+**Was im Browser passiert:** Die Seite kann nicht geöffnet werden.
+Der Browser zeigt eine Fehlermeldung wie "Die Website kann nicht erreicht werden"
+oder "DNS_PROBE_FINISHED_NXDOMAIN".
 
 ---
 
@@ -133,115 +144,63 @@ der Browser wüsste nicht, welche IP er ansteuern soll.
 
 ### Aufgabe 4.1 — `ss -tulnp`
 
-Im DevContainer sind meist keine oder sehr wenige Ports offen:
+Im DevContainer typisch:
 ```
-Netid  State   Local Address:Port
-udp    UNCONN  0.0.0.0:68         (DHCP-Client)
+Netid  State    Local Address:Port
+udp    UNCONN   0.0.0.0:68
 ```
 
-**Lernpunkt:** Ein frisches System hat kaum offene Ports — das ist sicherer.
-Ein Server hingegen hat viele (80, 443, 22...).
+Wenige oder keine offenen Ports — ein frischer Container ohne gestartete Dienste.
+
+**Pädagogischer Hinweis:** Sinnvoll zu kontrastieren: auf einem echten Webserver
+stehen hier `0.0.0.0:80` und `0.0.0.0:443`.
 
 ### Aufgabe 4.2 — `nmap localhost`
 
-```
-PORT   STATE  SERVICE
-...
-```
+Ergebnis im leeren Container: kaum Ports offen.
+Wenn SSH läuft, erscheint `22/tcp open ssh`.
 
-Im leeren Container: kaum offene Ports.
-
-**Wichtiger Hinweis für Schüler:** `nmap` auf fremde Systeme ist ohne Erlaubnis
-illegal (§ 202c StGB in Deutschland).
+**Rechtshinweis:** § 202c StGB — im Unterricht unbedingt erwähnen.
 
 ### Aufgabe 4.3 — `nmap -sV localhost`
 
-Zeigt zusätzlich Versionsnummern der Dienste. Nützlich für Administratoren
-und Sicherheitsanalysen.
+Zeigt z.B.:
+```
+22/tcp open  ssh  OpenSSH 8.9p1 Ubuntu 3ubuntu0.6 (Ubuntu Linux; protocol 2.0)
+```
+
+Version gibt Auskunft über bekannte Sicherheitslücken (CVEs).
 
 ---
 
-## Block 5: HTTP
+## Block 5: Routing
 
-### Aufgabe 5.1 — `curl -I https://example.com`
-
-```
-HTTP/2 200
-content-type: text/html; charset=UTF-8
-server: ECS (...)
-...
-```
-
-- Statuscode: `200 OK`
-- Content-Type: `text/html`
-- Server: oft `nginx`, `apache` oder cloudbasiert
-
-### Aufgabe 5.2 — `curl https://example.com`
-
-HTML-Quellcode wird ausgegeben. Schüler sollten Tags wie `<html>`, `<body>`,
-`<h1>` erkennen und mit dem verknüpfen, was der Browser daraus macht.
-
-### Aufgabe 5.3 — `curl -I http://google.com`
-
-```
-HTTP/1.1 301 Moved Permanently
-Location: https://www.google.com/
-```
-
-**Erklärung:** Google leitet alle HTTP-Anfragen auf HTTPS um (301 = permanente
-Weiterleitung). Dazu kommt noch eine Weiterleitung von `google.com` zu
-`www.google.com`.
-
-### Aufgabe 5.4 — `curl -L -I http://google.com`
-
-Zeigt alle Weiterleitungsschritte:
-1. `http://google.com` → `https://www.google.com/` (301)
-2. `https://www.google.com/` → `200 OK`
-
-### Aufgabe 5.5 — Nicht existierende Seite
-
-```
-HTTP/2 404
-```
-
-**404 Not Found** — die Seite existiert nicht auf dem Server.
-
----
-
-## Block 6: Routing
-
-### Aufgabe 6.1 — `ip route`
+### Aufgabe 5.1 — `ip route`
 
 ```
 default via 172.17.0.1 dev eth0
 172.17.0.0/16 dev eth0 proto kernel scope link src 172.17.0.2
 ```
 
-- **Default Gateway:** `172.17.0.1` (der Docker-Host)
-- Alle Pakete, die nicht im lokalen Netz (`172.17.x.x`) sind, gehen an das Gateway.
+**Erwartete Antworten:**
+- Default Gateway: `172.17.0.1`
+- Direkt verschickt werden Pakete in den Bereich `172.17.x.x` (lokales Docker-Netz)
 
-### Aufgabe 6.2 — `ip route get 8.8.8.8`
+### Aufgabe 5.2 — `ip route get 8.8.8.8` + Vergleich mit traceroute
 
 ```
 8.8.8.8 via 172.17.0.1 dev eth0 src 172.17.0.2
 ```
 
-Das Paket würde über `172.17.0.1` (Gateway) durch `eth0` geschickt.
+**Was sie feststellen:** Der erste Hop in `traceroute` (`172.17.0.1`) ist identisch
+mit dem Default Gateway. Das Routing-System und die Realität stimmen überein.
 
-### Aufgabe 6.3 — Vergleich traceroute und Gateway
+### Aufgabe 5.3 — `whois 93.184.216.34` und `whois 8.8.8.8`
 
-Der **erste Hop** in `traceroute google.com` sollte identisch mit dem
-Default Gateway aus `ip route` sein (`172.17.0.1`).
+**93.184.216.34 (example.com):**
+- OrgName: `Internet Assigned Numbers Authority` (IANA)
+- Country: `US`
 
-**Lernpunkt:** Jedes Paket verlässt zuerst das lokale Netz über das Gateway —
-daher ist der erste Schritt immer der eigene Router.
-
----
-
-## Bonusaufgaben
-
-### Bonus 3 — `whois 93.184.216.34`
-
-`93.184.216.34` gehört zu **IANA** / Internet Assigned Numbers Authority
-und wird von `example.com` (IANA-Verwaltung) genutzt.
-Der Server steht in den **USA**.
+**8.8.8.8:**
+- OrgName: `Google LLC`
+- Country: `US`
