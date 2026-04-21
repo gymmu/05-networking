@@ -73,6 +73,10 @@ Du wirst eine Ausgabe sehen, die ungefähr so aussieht:
 - Unter welchem Interface findest du `127.0.0.1`?
 - Mit welchen Zahlen beginnt deine eigene IP-Adresse?
 
+**Aufgabe:** `ip addr` zeigt alle Interfaces auf einmal. Finde heraus, wie du
+mit demselben Befehl nur die Informationen zu einem *einzelnen* Interface anzeigen kannst —
+z.B. nur für `eth0`. Tipp: `ip addr help` oder `ip addr show ?`
+
 ---
 
 ### Aufgabe 1.2 — Kompakte Übersicht
@@ -91,6 +95,9 @@ eth0             UP             172.17.0.2/16 fe80::1/64
 Eine Zeile pro Interface: Name, Status (`UP`/`DOWN`/`UNKNOWN`) und IP-Adressen.
 
 **Frage:** Was bedeutet der Status `UP` bei `eth0`?
+
+**Aufgabe:** Der Befehl zeigt IP-Adressen kompakt. Probiere `ip -brief link` aus.
+Was zeigt dieser Befehl im Vergleich zu `ip -brief addr` — was fehlt, was kommt dazu?
 
 ---
 
@@ -112,6 +119,11 @@ link/ether aa:bb:cc:dd:ee:ff brd ff:ff:ff:ff:ff:ff
 - Im Gegensatz zur IP-Adresse wird sie nicht vergeben, sondern ist in der Hardware eingebaut.
 
 **Frage:** Welche MAC-Adresse hat das Loopback-Interface `lo`? Was fällt dir daran auf?
+
+**Aufgabe:** Die MAC-Adresse besteht aus zwei Hälften: Die ersten drei Paare (`aa:bb:cc`)
+identifizieren den Hersteller der Netzwerkkarte (OUI). Notiere die MAC-Adresse deines
+`eth0`-Interfaces und suche die ersten drei Paare auf `https://macvendors.com` —
+welchem Hersteller gehört diese Adresse?
 
 ---
 
@@ -157,6 +169,10 @@ rtt min/avg/max/mdev = 13.8/14.3/14.9/0.4 ms
 - Wie hoch ist die Latenz bei dir (Wert hinter `time=`)?
 - Sind alle 4 Pakete angekommen (`0% packet loss`)?
 
+**Aufgabe:** Pinge statt `google.com` eine andere bekannte Adresse an — z.B. `cloudflare.com`
+oder `github.com`. Vergleiche die Latenz: Welcher Server antwortet schneller?
+Was könnte der Grund dafür sein?
+
 ---
 
 ### Aufgabe 2.2 — Loopback anpingen
@@ -176,6 +192,10 @@ sofort beantwortet, ohne durch Kabel, Router oder das Internet zu reisen.
 
 **Frage:** Vergleiche die Latenz mit Aufgabe 2.1. Was sagt dir der Unterschied
 darüber, wie lange Netzwerkkommunikation dauert?
+
+**Aufgabe:** `ping` kann auch mehr als 4 Pakete senden. Passe den Befehl so an,
+dass er genau 10 Pakete sendet und schau dir die Statistikzeile am Ende an:
+Wie groß ist die Schwankung zwischen dem schnellsten und dem langsamsten Paket (`mdev`)?
 
 ---
 
@@ -208,6 +228,10 @@ traceroute to google.com (142.250.74.46), 30 hops max
 - Wie viele Hops braucht das Paket bis zu Google?
 - Steigt die Latenz mit jedem Hop an? Warum macht das Sinn?
 - Was ist die IP-Adresse des ersten Hops?
+
+**Aufgabe:** Führe `traceroute` zu einem anderen Ziel aus — z.B. `yahoo.co.jp` (Japan).
+Braucht das Paket mehr Hops als zu Google? Ab welchem Hop steigt die Latenz
+besonders stark an? Was könnte das über den physischen Weg des Pakets verraten?
 
 ---
 
@@ -253,6 +277,10 @@ Address: 142.250.74.46
 - Welche IP-Adresse bekommst du für `google.com`?
 - Stimmt sie mit der IP überein, die `ping` in Aufgabe 2.1 angezeigt hat?
 
+**Aufgabe:** Löse statt `google.com` eine andere Domain auf — z.B. die Domain deiner Schule.
+Wie viele IP-Adressen bekommst du zurück? Manche Domains haben mehrere Einträge
+(Load Balancing). Probiere auch `nslookup wikipedia.org` — was fällt auf?
+
 ---
 
 ### Aufgabe 3.2 — Detaillierte DNS-Abfrage
@@ -279,6 +307,13 @@ google.com.     300    IN    A    142.250.74.46
 **Frage:** Was passiert wohl, wenn du denselben Befehl zweimal innerhalb von 5 Minuten
 ausführst — bekommst du immer die gleiche IP?
 
+**Aufgabe:** `dig` kann auch gezielt einen anderen DNS-Server befragen — nicht den Standard-DNS.
+Frage Googles DNS-Server `8.8.8.8` direkt an:
+```bash
+dig google.com @8.8.8.8
+```
+Vergleiche TTL und IP-Adresse mit der Ausgabe von vorhin. Gibt es einen Unterschied?
+
 ---
 
 ### Aufgabe 3.3 — Reverse-Lookup: IP → Name
@@ -297,6 +332,14 @@ Das Gegenteil der normalen DNS-Abfrage: aus einer IP-Adresse wird ein Name.
 `8.8.8.8` ist der berühmte öffentliche DNS-Server von Google — er heißt `dns.google`.
 
 **Frage:** Führe auch `host 1.1.1.1` aus. Wem gehört diese Adresse?
+
+**Aufgabe:** Führe einen normalen Forward-Lookup durch und dann sofort den Reverse-Lookup:
+```bash
+host google.com
+host <IP-Adresse-aus-dem-vorherigen-Ergebnis>
+```
+Bekommst du bei beiden denselben Namen zurück? Was könnte es bedeuten, wenn der
+Reverse-Lookup einen anderen Namen liefert als der Forward-Lookup?
 
 ---
 
@@ -321,6 +364,13 @@ dass Webseiten nicht erreichbar sind, obwohl das Internet selbst funktioniert.
 
 **Frage:** Was würde passieren, wenn du versuchst, `https://diese-domain-existiert-nicht-xyz123.com`
 im Browser zu öffnen?
+
+**Aufgabe:** Frage einen DNS-Server direkt nach dem MX-Eintrag (Mail Exchange) einer Domain —
+also welcher Server die E-Mails empfängt:
+```bash
+nslookup -type=MX gmail.com
+```
+Welcher Server ist für E-Mails an `gmail.com` zuständig? Was bedeutet die Zahl vor dem Servernamen?
 
 ---
 
@@ -372,6 +422,11 @@ tcp    LISTEN   0.0.0.0:22           0.0.0.0:*          sshd
 - Welche Ports sind auf deinem System offen?
 - Welche Programme lauschen dahinter?
 
+**Aufgabe:** `ss` kann auch aktive Verbindungen (nicht nur lauschende) zeigen.
+Entferne das `-l` aus dem Befehl und führe `ss -tunp` aus, während du gleichzeitig
+in einem anderen Terminal `ping google.com` laufen lässt. Siehst du einen Unterschied
+in der Ausgabe? Was zeigt die Spalte `Peer Address`?
+
 ---
 
 ### Aufgabe 4.2 — Ports scannen mit nmap
@@ -397,6 +452,9 @@ Nmap done: 1 IP address (1 host up) scanned
 
 **Frage:** Stimmen die offenen Ports mit der Ausgabe von `ss` aus Aufgabe 4.1 überein?
 
+**Aufgabe:** Scanne statt `localhost` die IP-Adresse deines Gateways (aus Block 5, Aufgabe 5.1).
+Welche Ports sind dort offen? Was sagen dir diese Ports über die Funktion des Geräts?
+
 ---
 
 ### Aufgabe 4.3 — Dienste und ihre Versionen erkennen
@@ -416,6 +474,10 @@ Diese Information ist für Administratoren wichtig: Veraltete Software-Versionen
 können bekannte Sicherheitslücken enthalten.
 
 **Frage:** Welche Version des SSH-Dienstes läuft auf deinem System?
+
+**Aufgabe:** `nmap` kann auch einen bestimmten Port gezielt prüfen — ohne alle
+Standard-Ports zu scannen. Schau in der `nmap`-Hilfe (`nmap --help`) nach der Option,
+die nur Port 22 scannt, und führe den Befehl gegen `localhost` aus.
 
 ---
 
@@ -455,6 +517,10 @@ default via 172.17.0.1 dev eth0
 - Welche IP-Adresse hat dein Default Gateway?
 - Welche Pakete werden direkt verschickt, ohne den Router?
 
+**Aufgabe:** Passe `ip route get` so an, dass du die Route zu deinem Gateway selbst abfragst
+(statt zu `8.8.8.8`). Was ist der Unterschied in der Ausgabe — gibt es ein `via`?
+Was bedeutet es, wenn `via` fehlt?
+
 ---
 
 ### Aufgabe 5.2 — Route zu einem Ziel abfragen
@@ -475,6 +541,10 @@ Die Ausgabe zeigt den konkreten Weg, den ein Paket zu `8.8.8.8` nehmen würde:
 
 **Frage:** Vergleiche die Gateway-Adresse mit dem ersten Hop aus `traceroute` in
 Aufgabe 2.3. Was stellst du fest?
+
+**Aufgabe:** Frage die Route zu einer IP-Adresse ab, die im gleichen lokalen Netz liegt
+(also mit dem gleichen Adresspräfix wie deine eigene IP, z.B. `172.17.0.1`).
+Vergleiche die Ausgabe mit der Route zu `8.8.8.8`. Was ist der entscheidende Unterschied?
 
 ---
 
@@ -497,6 +567,10 @@ IP-Adresse oder Domain an. Du siehst unter anderem:
 - Welcher Organisation gehört diese IP-Adresse?
 - In welchem Land ist sie registriert?
 - Führe auch `whois 8.8.8.8` aus — wem gehört Googles DNS-Server?
+
+**Aufgabe:** Finde mit `nslookup` zunächst die IP-Adresse einer deutschen Nachrichtenseite
+(z.B. `spiegel.de`). Führe dann `whois` auf diese IP aus. Steht der Server wirklich
+in Deutschland, oder ist er woanders gehostet?
 
 ---
 

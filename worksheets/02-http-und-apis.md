@@ -92,8 +92,10 @@ curl https://jsonplaceholder.typicode.com/posts/1
 
 **Fragen:**
 - Welche `id` hat der Beitrag?
-- Ändere den Befehl so, dass du Beitrag Nummer 5 abrufst.
-  Wie lautet der Befehl? Was ist der Titel von Beitrag 5?
+
+**Aufgabe:** Ändere den Befehl so, dass du Beitrag Nummer 5 abrufst.
+Wie lautet der vollständige Befehl? Was ist der Titel von Beitrag 5?
+Probiere anschließend Beitrag 42 — was sind `userId` und `title`?
 
 ---
 
@@ -126,6 +128,10 @@ Die eckigen Klammern `[...]` zeigen an, dass es sich um eine **Liste** (Array) h
 
 **Frage:** Wie viele Beiträge werden zurückgegeben? Scroll durch die Ausgabe — was fällt dir auf?
 
+**Aufgabe:** JSONPlaceholder hat nicht nur Beiträge (`posts`), sondern auch andere Ressourcen.
+Ersetze `posts` in der URL durch `users` und rufe die Liste ab. Welche Felder hat ein Nutzer?
+Schau dir Nutzer Nr. 3 einzeln an — in welcher Stadt wohnt er laut den Daten?
+
 ---
 
 ### Aufgabe 1.3 — Mit Filtern arbeiten
@@ -146,7 +152,11 @@ Du bekommst nur Beiträge von Nutzer 1.
 ```
 
 **Frage:** Wie viele Beiträge hat Nutzer 1 geschrieben?
-Ändere den Befehl auf `userId=2` — hat Nutzer 2 gleich viele Beiträge?
+
+**Aufgabe:** Ändere den Query-Parameter auf `userId=3` — wie viele Beiträge hat Nutzer 3?
+Die API hat auch eine Ressource `comments`. Finde alle Kommentare zu Beitrag 1:
+Die URL dafür lautet `https://jsonplaceholder.typicode.com/comments?postId=1`.
+Wie viele Kommentare gibt es zu Beitrag 1?
 
 ---
 
@@ -176,6 +186,13 @@ cache-control: max-age=43200
 - Welchen Statuscode erhältst du?
 - Was ist der `content-type`? Was bedeutet das?
 
+**Aufgabe:** Schau dir jetzt die Header der `users`-Liste an:
+```bash
+curl -I https://jsonplaceholder.typicode.com/users
+```
+Vergleiche den `content-length`-Wert mit dem von `/posts/1` aus dieser Aufgabe.
+Welche Antwort ist größer? Macht das Sinn angesichts des Inhalts?
+
 ---
 
 ### Aufgabe 1.5 — Statuscode bei nicht vorhandener Ressource
@@ -192,6 +209,13 @@ Beitrag 9999 existiert nicht — der Server antwortet mit `404 Not Found`.
 
 **Frage:** Was siehst du, wenn du denselben Befehl ohne `-I` ausführst
 (also `curl https://jsonplaceholder.typicode.com/posts/9999`)?
+
+**Aufgabe:** Welchen Statuscode liefert eine Ressource, die es grundsätzlich nicht gibt —
+also kein falscher Eintrag, sondern eine komplett unbekannte URL?
+```bash
+curl -I https://jsonplaceholder.typicode.com/dieseRessourceGibtEsNicht
+```
+Ist der Code derselbe wie bei `/posts/9999`? Was würde `500` in diesem Kontext bedeuten?
 
 ---
 
@@ -235,6 +259,10 @@ Der Statuscode wäre `201 Created`.
 - Welche `id` bekommt dein neu erstellter Beitrag?
 - Warum macht es Sinn, dass der Server die `id` vergibt — und nicht du sie selbst festlegst?
 
+**Aufgabe:** Schreibe einen eigenen POST-Request: Erstelle einen Beitrag mit deinem eigenen
+`title` und `body`. Verwende `userId: 5`. Notiere den vollständigen Befehl und
+die Antwort des Servers.
+
 ---
 
 ### Aufgabe 2.2 — Statuscode beim Erstellen sehen
@@ -263,6 +291,10 @@ Statuscode: 201
 Das ist ein Unterschied zu `200 OK`, der einfach "alles gut" bedeutet.
 
 **Frage:** Warum ist es sinnvoll, `201` statt `200` zu verwenden, wenn etwas neu erstellt wurde?
+
+**Aufgabe:** Was passiert, wenn du den `Content-Type`-Header weglässt?
+Führe denselben POST-Request ohne `-H "Content-Type: application/json"` aus und
+vergleiche Antwort und Statuscode. Hat der Server die Daten trotzdem verstanden?
 
 ---
 
@@ -296,8 +328,10 @@ Die Antwort:
 }
 ```
 
-**Frage:** Was würde passieren, wenn du `"body"` im `-d`-Parameter weglässt?
-Versuche es und schau dir die Antwort an.
+**Aufgabe:** Was würde passieren, wenn du `"body"` im `-d`-Parameter weglässt?
+Versuche es — passe den `-d`-Parameter so an, dass `"body"` fehlt — und schau dir
+die Antwort an. Was enthält die Antwort des Servers? Was sagt das über das
+Verhalten von `PUT` aus?
 
 ---
 
@@ -319,6 +353,10 @@ sondern ein bestehendes ersetzt wurde.
 
 **Frage:** Was ist der Unterschied zwischen POST und PUT?
 Wann würde man welche Methode verwenden?
+
+**Aufgabe:** Ändere den PUT-Request so, dass du Beitrag 7 (statt Beitrag 1) aktualisierst.
+Passe sowohl die URL als auch die `"id"` im Body entsprechend an.
+Was muss in der URL und im Body übereinstimmen?
 
 ---
 
@@ -348,6 +386,10 @@ Der Server antwortet mit einem leeren JSON-Objekt `{}` und dem Statuscode `200 O
 **Frage:** Wenn du danach `curl https://jsonplaceholder.typicode.com/posts/1` ausführst —
 kommt der Beitrag zurück? Warum oder warum nicht?
 (Zur Erinnerung: JSONPlaceholder speichert nichts wirklich.)
+
+**Aufgabe:** Lösche einen anderen Beitrag — passe den Befehl für Beitrag 50 an.
+Versuche außerdem, eine nicht existierende Ressource zu löschen (`/posts/9999`).
+Bekommst du denselben Statuscode? Was würde eine echte API in diesem Fall zurückgeben?
 
 ---
 
@@ -383,6 +425,10 @@ nslookup jsonplaceholder.typicode.com
 
 **Frage:** Welche IP-Adresse hat `jsonplaceholder.typicode.com`?
 
+**Aufgabe:** Führe `nslookup` mehrmals hintereinander aus. Bekommst du immer dieselbe IP?
+Führe zusätzlich `whois <IP-Adresse>` aus — welchem Unternehmen gehört die IP?
+Überrascht dich das Ergebnis?
+
 ---
 
 ### Aufgabe 5.2 — Welchen Port nutzt HTTPS?
@@ -401,6 +447,11 @@ curl -v https://jsonplaceholder.typicode.com/posts/1 2>&1 | head -20
 `443` ist der Standard-Port für HTTPS — genau wie in der Tabelle aus Arbeitsblatt 1.
 
 **Frage:** Was wäre der Port, wenn die URL mit `http://` statt `https://` begänne?
+
+**Aufgabe:** Schau dir mit `-v` auch den Verbindungsaufbau zu einer anderen API an —
+z.B. `https://api.github.com`. Findest du ebenfalls Port 443?
+Welche Zeile in der verbose-Ausgabe zeigt dir, dass eine TLS-Verschlüsselung
+aufgebaut wurde?
 
 ---
 
@@ -421,6 +472,13 @@ meisten Webservern auf HTTPS weitergeleitet.
 
 **Frage:** Warum ist es wichtig, API-Anfragen über HTTPS statt HTTP zu senden?
 Was könnte passieren, wenn man es nicht tut?
+
+**Aufgabe:** Teste, ob `curl` der Weiterleitung automatisch folgt, wenn du `-L` hinzufügst:
+```bash
+curl -L http://jsonplaceholder.typicode.com/posts/1
+```
+Bekommst du jetzt die Daten? Füge zusätzlich `-v` hinzu und erkläre anhand der Ausgabe,
+was hinter den Kulissen passiert (wie viele Verbindungen werden aufgebaut?).
 
 ---
 
