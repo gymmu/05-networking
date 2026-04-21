@@ -15,14 +15,20 @@ zum Thema **Computernetzwerke und Kryptographie** (Gymnasiale Oberstufe).
 ├── worksheets/
 │   ├── 01-netzwerk-inspektion.md    # Arbeitsblatt 1
 │   ├── 02-http-und-apis.md          # Arbeitsblatt 2
-│   └── 03-verschluesselung.md       # Arbeitsblatt 3
+│   ├── 03-verschluesselung.md       # Arbeitsblatt 3
+│   └── 04-vigenere-xor.md           # Arbeitsblatt 4
 ├── crypto/
-│   └── caesar.js                     # Node.js-Skript (mit Lücken für SuS)
+│   ├── caesar.js                     # Node.js-Skript AB3 (mit Lücken für SuS)
+│   ├── vigenere.js                   # Node.js-Skript AB4 — Vigenère (mit Lücken)
+│   └── xor.js                        # Node.js-Skript AB4 — XOR (mit Lücken)
 ├── solutions/                        # Musterlösungen (nur für Lehrkraft)
 │   ├── 01-loesungen.md
 │   ├── 02-loesungen.md
 │   ├── 03-loesungen.md
-│   └── caesar-loesung.js            # Vollständiges Skript
+│   ├── 04-loesungen.md
+│   ├── caesar-loesung.js            # Vollständiges Skript AB3
+│   ├── vigenere-loesung.js          # Vollständiges Skript AB4 — Vigenère
+│   └── xor-loesung.js               # Vollständiges Skript AB4 — XOR
 └── README.md
 ```
 
@@ -73,6 +79,7 @@ Voraussetzungen: [VS Code](https://code.visualstudio.com/) und
 | `worksheets/01-netzwerk-inspektion.md` | IP, Ping, DNS, Ports, Routing | 45 min | fertig |
 | `worksheets/02-http-und-apis.md` | HTTP, curl, GET/POST/PUT/DELETE | 45 min | fertig |
 | `worksheets/03-verschluesselung.md` | Caesar, ROT13 in Node.js | 45 min | fertig |
+| `worksheets/04-vigenere-xor.md` | Vigenère, XOR, Brute-Force | 45 min | fertig |
 
 ---
 
